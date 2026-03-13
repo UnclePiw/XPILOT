@@ -1,0 +1,1417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>InnovestX — AI Wealth Command Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Space+Mono:wght@400;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050A0E;
+    --surface: #0B1318;
+    --surface2: #111C24;
+    --border: #1A2D3A;
+    --accent: #00D4AA;
+    --accent2: #FFB800;
+    --accent3: #FF4D6D;
+    --text: #E8F0F5;
+    --text-muted: #5A7A8A;
+    --text-dim: #2A4455;
+    --green: #00E676;
+    --red: #FF4D6D;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 2px,
+      rgba(0,212,170,0.015) 2px,
+      rgba(0,212,170,0.015) 4px
+    );
+    pointer-events: none;
+    z-index: 9999;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    grid-template-rows: 60px 1fr;
+    height: 100vh;
+  }
+
+  /* === HEADER === */
+  .header {
+    grid-column: 1 / -1;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 24px;
+    gap: 20px;
+    position: relative;
+  }
+
+  .logo {
+    font-family: 'Space Mono', monospace;
+    font-size: 16px;
+    font-weight: 700;
+    color: var(--accent);
+    letter-spacing: 0.05em;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .logo-icon {
+    width: 30px; height: 30px;
+    border: 2px solid var(--accent);
+    transform: rotate(45deg);
+    display: flex; align-items: center; justify-content: center;
+    position: relative;
+    animation: pulse-border 2s infinite;
+  }
+
+  .logo-icon::after {
+    content: '';
+    width: 8px; height: 8px;
+    background: var(--accent);
+    position: absolute;
+    transform: rotate(-45deg);
+    animation: pulse-core 2s infinite;
+  }
+
+  @keyframes pulse-border {
+    0%, 100% { border-color: var(--accent); box-shadow: 0 0 0 rgba(0,212,170,0); }
+    50% { border-color: var(--accent); box-shadow: 0 0 12px rgba(0,212,170,0.4); }
+  }
+  @keyframes pulse-core {
+    0%, 100% { background: var(--accent); }
+    50% { background: #fff; }
+  }
+
+  .header-status {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--text-muted);
+  }
+
+  .status-dot {
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+    box-shadow: 0 0 6px var(--green);
+    animation: blink 1.5s infinite;
+  }
+
+  @keyframes blink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.3; }
+  }
+
+  .nav-tabs {
+    display: flex;
+    gap: 2px;
+    margin-left: 24px;
+    height: 100%;
+  }
+
+  .nav-tab {
+    padding: 0 20px;
+    display: flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+  }
+
+  .nav-tab:hover { color: var(--text); }
+  .nav-tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* === SIDEBAR === */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 16px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .sidebar-section { margin-bottom: 8px; }
+
+  .sidebar-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.15em;
+    color: var(--text-dim);
+    text-transform: uppercase;
+    padding: 0 8px;
+    margin-bottom: 6px;
+  }
+
+  .agent-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .agent-card:hover { border-color: var(--accent); background: rgba(0,212,170,0.05); }
+  .agent-card.active { border-color: var(--accent); background: rgba(0,212,170,0.08); }
+
+  .agent-card::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 0; bottom: 0;
+    width: 3px;
+    background: var(--accent);
+    opacity: 0;
+    transition: opacity 0.2s;
+  }
+
+  .agent-card.active::before { opacity: 1; }
+
+  .agent-header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+  }
+
+  .agent-icon {
+    width: 28px; height: 28px;
+    border-radius: 6px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 14px;
+    flex-shrink: 0;
+  }
+
+  .agent-name {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .agent-sub { font-size: 10px; color: var(--text-muted); line-height: 1.4; }
+
+  .agent-return {
+    font-family: 'Space Mono', monospace;
+    font-size: 13px;
+    font-weight: 700;
+    margin-top: 4px;
+  }
+
+  .pos { color: var(--green); }
+  .neg { color: var(--red); }
+
+  .running-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(0,230,118,0.15);
+    color: var(--green);
+    border: 1px solid rgba(0,230,118,0.3);
+    margin-left: auto;
+  }
+
+  .paused-badge {
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: rgba(255,184,0,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(255,184,0,0.3);
+    margin-left: auto;
+  }
+
+  .add-agent-btn {
+    border: 1px dashed var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--text-dim);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .add-agent-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* === MAIN === */
+  .main { overflow-y: auto; display: flex; flex-direction: column; }
+
+  .tab-panel { display: none; }
+  .tab-panel.active { display: flex; flex-direction: column; flex: 1; }
+
+  /* --- DASHBOARD TAB --- */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+
+  .card-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .card-value {
+    font-family: 'DM Serif Display', serif;
+    font-size: 32px;
+    color: var(--text);
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .card-change { font-family: 'Space Mono', monospace; font-size: 12px; }
+
+  .card.wide { grid-column: span 2; }
+  .card.full { grid-column: span 3; }
+
+  .chart-area { height: 140px; position: relative; margin-top: 12px; }
+  .chart-svg { width: 100%; height: 100%; }
+
+  .alloc-list { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+
+  .alloc-item { display: flex; flex-direction: column; gap: 4px; }
+
+  .alloc-row { display: flex; justify-content: space-between; font-size: 12px; }
+
+  .alloc-bar-bg { height: 4px; background: var(--border); border-radius: 2px; overflow: hidden; }
+
+  .alloc-bar { height: 100%; border-radius: 2px; transition: width 1s ease; }
+
+  .feed { display: flex; flex-direction: column; gap: 0; margin-top: 8px; max-height: 180px; overflow-y: auto; }
+
+  .feed-item {
+    display: flex;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    align-items: flex-start;
+  }
+
+  .feed-item:last-child { border-bottom: none; }
+
+  .feed-time {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    color: var(--text-dim);
+    flex-shrink: 0;
+    margin-top: 2px;
+    width: 44px;
+  }
+
+  .feed-text { font-size: 12px; color: var(--text-muted); line-height: 1.5; }
+  .feed-text strong { color: var(--text); font-weight: 500; }
+
+  .feed-tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 9px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  .tag-buy { background: rgba(0,230,118,0.15); color: var(--green); }
+  .tag-sell { background: rgba(255,77,109,0.15); color: var(--red); }
+  .tag-info { background: rgba(0,212,170,0.15); color: var(--accent); }
+  .tag-warn { background: rgba(255,184,0,0.15); color: var(--accent2); }
+
+  /* --- COMMAND TAB --- */
+  .command-layout {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 1fr 380px;
+    gap: 0;
+  }
+
+  .command-center {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+
+  .command-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .command-title span {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    border: 1px solid var(--accent);
+    padding: 3px 8px;
+    border-radius: 4px;
+  }
+
+  .command-input-area {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    transition: border-color 0.2s;
+  }
+
+  .command-input-area:focus-within {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 1px rgba(0,212,170,0.2);
+  }
+
+  .command-input {
+    background: transparent;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 15px;
+    resize: none;
+    min-height: 80px;
+    width: 100%;
+    caret-color: var(--accent);
+  }
+
+  .command-input::placeholder { color: var(--text-dim); }
+
+  .command-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .agent-selector { display: flex; gap: 6px; }
+
+  .agent-chip {
+    padding: 4px 12px;
+    border-radius: 20px;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    cursor: pointer;
+    transition: all 0.2s;
+    color: var(--text-muted);
+    font-family: 'Space Mono', monospace;
+  }
+
+  .agent-chip.selected {
+    border-color: var(--accent);
+    background: rgba(0,212,170,0.1);
+    color: var(--accent);
+  }
+
+  .send-btn {
+    background: var(--accent);
+    color: #000;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 24px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    font-family: 'Space Mono', monospace;
+    transition: all 0.2s;
+    letter-spacing: 0.05em;
+  }
+
+  .send-btn:hover {
+    background: #00ffcc;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 20px rgba(0,212,170,0.4);
+  }
+
+  .quick-commands { display: flex; flex-direction: column; gap: 8px; }
+
+  .qc-label {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--text-dim);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+
+  .qc-list { display: flex; flex-direction: column; gap: 6px; }
+
+  .qc-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .qc-item:hover { border-color: var(--accent); color: var(--text); background: rgba(0,212,170,0.05); }
+
+  .qc-icon { font-size: 16px; }
+
+  .convo {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    flex: 1;
+    overflow-y: auto;
+    max-height: 400px;
+    padding-right: 4px;
+  }
+
+  .msg { display: flex; flex-direction: column; gap: 4px; max-width: 90%; }
+  .msg.user { align-self: flex-end; align-items: flex-end; }
+  .msg.ai { align-self: flex-start; align-items: flex-start; }
+
+  .msg-bubble { padding: 10px 14px; border-radius: 12px; font-size: 13px; line-height: 1.6; }
+
+  .msg.user .msg-bubble {
+    background: rgba(0,212,170,0.15);
+    border: 1px solid rgba(0,212,170,0.3);
+    color: var(--text);
+    border-radius: 12px 12px 2px 12px;
+  }
+
+  .msg.ai .msg-bubble {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    border-radius: 2px 12px 12px 12px;
+  }
+
+  .msg-time { font-family: 'Space Mono', monospace; font-size: 9px; color: var(--text-dim); }
+
+  .right-panel {
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    overflow-y: auto;
+  }
+
+  .panel-title {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .payroll-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px;
+  }
+
+  .payroll-company { font-weight: 600; font-size: 14px; margin-bottom: 4px; }
+  .payroll-count { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--accent); }
+
+  .payroll-bar { margin-top: 12px; }
+
+  .payroll-bar-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-bottom: 4px;
+  }
+
+  .bar-track { height: 6px; background: var(--border); border-radius: 3px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 3px; background: linear-gradient(90deg, var(--accent), #00FFD4); }
+
+  .xai-slip {
+    background: linear-gradient(135deg, #0D1F1A, #081510);
+    border: 1px solid rgba(0,212,170,0.25);
+    border-radius: 10px;
+    padding: 16px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .xai-slip::before {
+    content: 'E-SLIP';
+    position: absolute;
+    top: 12px; right: 12px;
+    font-family: 'Space Mono', monospace;
+    font-size: 8px;
+    color: rgba(0,212,170,0.4);
+    letter-spacing: 0.15em;
+  }
+
+  .xai-slip-month {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+
+  .xai-slip-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    padding: 6px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.04);
+  }
+
+  .xai-slip-row:last-child { border-bottom: none; }
+  .xai-label { color: var(--text-muted); }
+  .xai-val { color: var(--text); font-family: 'Space Mono', monospace; font-size: 11px; }
+  .xai-val.accent { color: var(--accent); }
+
+  .xai-insight {
+    margin-top: 12px;
+    background: rgba(0,212,170,0.08);
+    border: 1px solid rgba(0,212,170,0.2);
+    border-radius: 6px;
+    padding: 10px;
+    font-size: 11px;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  .xai-insight strong { color: var(--accent); }
+
+  .backtest-results { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+
+  .bt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 12px;
+    background: var(--surface2);
+    border-radius: 6px;
+    font-size: 12px;
+  }
+
+  .bt-label { color: var(--text-muted); }
+  .bt-val { font-family: 'Space Mono', monospace; font-weight: 700; }
+
+  .toggle-row { display: flex; align-items: center; justify-content: space-between; padding: 8px 0; }
+  .toggle-label { font-size: 12px; color: var(--text-muted); }
+
+  .toggle {
+    width: 40px; height: 22px;
+    background: var(--border);
+    border-radius: 11px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.3s;
+  }
+
+  .toggle.on { background: var(--accent); }
+
+  .toggle::after {
+    content: '';
+    width: 16px; height: 16px;
+    background: #fff;
+    border-radius: 50%;
+    position: absolute;
+    top: 3px; left: 3px;
+    transition: transform 0.3s;
+  }
+
+  .toggle.on::after { transform: translateX(18px); }
+
+  .leads-list { display: flex; flex-direction: column; gap: 8px; margin-top: 8px; }
+
+  .lead-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .lead-card:hover { border-color: var(--accent2); background: rgba(255,184,0,0.04); }
+
+  .lead-avatar {
+    width: 36px; height: 36px;
+    border-radius: 8px;
+    background: linear-gradient(135deg, #1A2D3A, #2A4455);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .lead-info { flex: 1; }
+  .lead-name { font-size: 13px; font-weight: 600; margin-bottom: 2px; }
+  .lead-detail { font-size: 11px; color: var(--text-muted); line-height: 1.4; }
+
+  .lead-score {
+    font-family: 'Space Mono', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--accent2);
+    align-self: center;
+  }
+
+  .notif-dot {
+    width: 6px; height: 6px;
+    background: var(--accent2);
+    border-radius: 50%;
+    box-shadow: 0 0 6px var(--accent2);
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .card { animation: slideIn 0.4s ease backwards; }
+  .card:nth-child(1) { animation-delay: 0.05s; }
+  .card:nth-child(2) { animation-delay: 0.1s; }
+  .card:nth-child(3) { animation-delay: 0.15s; }
+  .card:nth-child(4) { animation-delay: 0.2s; }
+  .card:nth-child(5) { animation-delay: 0.25s; }
+
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--accent); }
+
+  .typing-dots { display: flex; gap: 4px; align-items: center; padding: 4px 0; }
+
+  .typing-dots span {
+    width: 6px; height: 6px;
+    background: var(--text-dim);
+    border-radius: 50%;
+    animation: dotBounce 1.2s infinite;
+  }
+
+  .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes dotBounce {
+    0%, 60%, 100% { transform: translateY(0); opacity: 0.4; }
+    30% { transform: translateY(-4px); opacity: 1; }
+  }
+
+  @keyframes flicker {
+    0%, 95%, 100% { opacity: 1; }
+    96%, 98% { opacity: 0.85; }
+  }
+
+  .live-number { animation: flicker 5s infinite; }
+
+  .chart-path {
+    stroke-dasharray: 600;
+    stroke-dashoffset: 600;
+    animation: drawLine 1.5s ease forwards 0.3s;
+  }
+
+  @keyframes drawLine { to { stroke-dashoffset: 0; } }
+</style>
+</head>
+<body>
+
+<div class="layout">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div class="logo">
+      <div class="logo-icon"></div>
+      INNOVESTX
+    </div>
+    <nav class="nav-tabs">
+      <div class="nav-tab active" onclick="switchTab('dashboard', this)">Overview</div>
+      <div class="nav-tab" onclick="switchTab('command', this)">Command Center</div>
+      <div class="nav-tab" onclick="switchTab('payroll', this)">Payroll Auto-Wealth</div>
+      <div class="nav-tab" onclick="switchTab('leads', this)">SCB Leads <div class="notif-dot" style="display:inline-block;margin-left:6px;vertical-align:middle"></div></div>
+    </nav>
+    <div class="header-status">
+      <div class="status-dot"></div>
+      <span>LIVE MARKET</span>
+      <span style="color:var(--text-dim)">|</span>
+      <span class="live-number" id="mktTime">09:42:18</span>
+    </div>
+  </header>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-section">
+      <div class="sidebar-label">AI Agents</div>
+
+      <div class="agent-card active" onclick="selectAgent(this, 'A')">
+        <div class="agent-header">
+          <div class="agent-icon" style="background:rgba(0,230,118,0.15);">🏦</div>
+          <div style="flex:1">
+            <div class="agent-name">AGENT A</div>
+            <div class="agent-sub">Dividend Hunter — SET</div>
+          </div>
+          <div class="running-badge">RUN</div>
+        </div>
+        <div class="agent-return pos">+12.4%</div>
+      </div>
+
+      <div class="agent-card" onclick="selectAgent(this, 'B')" style="margin-top:8px">
+        <div class="agent-header">
+          <div class="agent-icon" style="background:rgba(0,212,170,0.15);">🚀</div>
+          <div style="flex:1">
+            <div class="agent-name">AGENT B</div>
+            <div class="agent-sub">Momentum — Nasdaq</div>
+          </div>
+          <div class="running-badge">RUN</div>
+        </div>
+        <div class="agent-return pos">+28.7%</div>
+      </div>
+
+      <div class="agent-card" onclick="selectAgent(this, 'C')" style="margin-top:8px">
+        <div class="agent-header">
+          <div class="agent-icon" style="background:rgba(255,77,109,0.15);">₿</div>
+          <div style="flex:1">
+            <div class="agent-name">AGENT C</div>
+            <div class="agent-sub">Digital Assets</div>
+          </div>
+          <div class="paused-badge">PAUSE</div>
+        </div>
+        <div class="agent-return neg">-3.1%</div>
+      </div>
+    </div>
+
+    <div class="add-agent-btn" onclick="switchTab('command', document.querySelectorAll('.nav-tab')[1])">
+      + Deploy New Agent
+    </div>
+
+    <div style="margin-top:auto; padding-top:16px; border-top:1px solid var(--border)">
+      <div class="sidebar-label">Total Portfolio</div>
+      <div style="font-family:'Space Mono',monospace;font-size:11px;color:var(--text-muted);margin-top:4px;">Portfolio Value</div>
+      <div style="font-family:'DM Serif Display',serif;font-size:24px;color:var(--text);margin:2px 0;">฿2,847,550</div>
+      <div style="font-family:'Space Mono',monospace;font-size:11px;" class="pos">▲ +18.3% YTD</div>
+    </div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- DASHBOARD TAB -->
+    <div class="tab-panel active" id="tab-dashboard">
+      <div class="dashboard-grid">
+
+        <div class="card">
+          <div class="card-label">Total Portfolio Value</div>
+          <div class="card-value live-number">2.847M</div>
+          <div class="card-change pos">▲ +฿52,300 today</div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Today's P&amp;L</div>
+          <div class="card-value pos live-number">+52,300</div>
+          <div class="card-change" style="color:var(--text-muted)">+1.87% vs yesterday</div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Active Agents</div>
+          <div class="card-value">2 / 3</div>
+          <div class="card-change" style="color:var(--accent2)">Agent C paused</div>
+        </div>
+
+        <div class="card wide">
+          <div class="card-label">Cumulative Return — 6 Months</div>
+          <div class="chart-area">
+            <svg class="chart-svg" viewBox="0 0 500 130" preserveAspectRatio="none">
+              <defs>
+                <linearGradient id="chartGrad" x1="0" y1="0" x2="0" y2="1">
+                  <stop offset="0%" stop-color="#00D4AA" stop-opacity="0.3"/>
+                  <stop offset="100%" stop-color="#00D4AA" stop-opacity="0"/>
+                </linearGradient>
+                <linearGradient id="lineGrad" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0%" stop-color="#00D4AA"/>
+                  <stop offset="60%" stop-color="#00FFD4"/>
+                  <stop offset="100%" stop-color="#FFB800"/>
+                </linearGradient>
+              </defs>
+              <line x1="0" y1="0" x2="500" y2="0" stroke="#1A2D3A" stroke-width="1"/>
+              <line x1="0" y1="32" x2="500" y2="32" stroke="#1A2D3A" stroke-width="1"/>
+              <line x1="0" y1="65" x2="500" y2="65" stroke="#1A2D3A" stroke-width="1"/>
+              <line x1="0" y1="98" x2="500" y2="98" stroke="#1A2D3A" stroke-width="1"/>
+              <path d="M0,110 L50,100 L110,90 L160,75 L210,80 L260,60 L310,45 L370,30 L420,20 L500,5 L500,130 L0,130 Z"
+                    fill="url(#chartGrad)" opacity="0.6"/>
+              <path class="chart-path"
+                    d="M0,110 L50,100 L110,90 L160,75 L210,80 L260,60 L310,45 L370,30 L420,20 L500,5"
+                    fill="none" stroke="url(#lineGrad)" stroke-width="2.5" stroke-linecap="round"/>
+              <circle cx="500" cy="5" r="5" fill="#FFB800" opacity="0.9">
+                <animate attributeName="r" values="5;8;5" dur="2s" repeatCount="indefinite"/>
+                <animate attributeName="opacity" values="0.9;0.5;0.9" dur="2s" repeatCount="indefinite"/>
+              </circle>
+              <text x="0" y="128" fill="#2A4455" font-size="9" font-family="monospace">Sep</text>
+              <text x="95" y="128" fill="#2A4455" font-size="9" font-family="monospace">Oct</text>
+              <text x="195" y="128" fill="#2A4455" font-size="9" font-family="monospace">Nov</text>
+              <text x="295" y="128" fill="#2A4455" font-size="9" font-family="monospace">Dec</text>
+              <text x="395" y="128" fill="#2A4455" font-size="9" font-family="monospace">Jan</text>
+              <text x="470" y="128" fill="#5A7A8A" font-size="9" font-family="monospace">Feb</text>
+            </svg>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-label">Asset Allocation</div>
+          <div class="alloc-list">
+            <div class="alloc-item">
+              <div class="alloc-row">
+                <span>Thai Equities (Agent A)</span>
+                <span style="font-family:'Space Mono',monospace;font-size:11px;color:var(--green)">35%</span>
+              </div>
+              <div class="alloc-bar-bg">
+                <div class="alloc-bar" style="width:35%;background:var(--green)"></div>
+              </div>
+            </div>
+            <div class="alloc-item">
+              <div class="alloc-row">
+                <span>Nasdaq ETF (Agent B)</span>
+                <span style="font-family:'Space Mono',monospace;font-size:11px;color:var(--accent)">48%</span>
+              </div>
+              <div class="alloc-bar-bg">
+                <div class="alloc-bar" style="width:48%;background:linear-gradient(90deg,var(--accent),#00FFD4)"></div>
+              </div>
+            </div>
+            <div class="alloc-item">
+              <div class="alloc-row">
+                <span>Digital Assets (Agent C)</span>
+                <span style="font-family:'Space Mono',monospace;font-size:11px;color:var(--red)">12%</span>
+              </div>
+              <div class="alloc-bar-bg">
+                <div class="alloc-bar" style="width:12%;background:var(--red)"></div>
+              </div>
+            </div>
+            <div class="alloc-item">
+              <div class="alloc-row">
+                <span>Cash</span>
+                <span style="font-family:'Space Mono',monospace;font-size:11px;color:var(--text-muted)">5%</span>
+              </div>
+              <div class="alloc-bar-bg">
+                <div class="alloc-bar" style="width:5%;background:var(--text-muted)"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card wide">
+          <div class="card-label">Live Agent Activity Feed</div>
+          <div class="feed" id="activity-feed">
+            <div class="feed-item">
+              <div class="feed-time">09:41</div>
+              <div class="feed-text"><strong>Agent B</strong> bought NVDA 15 shares @$875.20 — strong momentum signal</div>
+              <div class="feed-tag tag-buy">BUY</div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-time">09:38</div>
+              <div class="feed-text"><strong>Agent A</strong> received KBANK dividend ฿2.50/share — credited to portfolio</div>
+              <div class="feed-tag tag-info">DIV</div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-time">09:30</div>
+              <div class="feed-text"><strong>Agent C</strong> halted trading — crypto volatility exceeded 8% in 1hr</div>
+              <div class="feed-tag tag-warn">SAFE</div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-time">08:55</div>
+              <div class="feed-text"><strong>Agent B</strong> sold META 8 shares @$512.40 — take profit +22%</div>
+              <div class="feed-tag tag-sell">SELL</div>
+            </div>
+            <div class="feed-item">
+              <div class="feed-time">08:30</div>
+              <div class="feed-text"><strong>System</strong> backtesting complete for new strategy — Sharpe Ratio 2.1</div>
+              <div class="feed-tag tag-info">AI</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- COMMAND TAB -->
+    <div class="tab-panel" id="tab-command">
+      <div class="command-layout">
+        <div class="command-center">
+          <div class="command-title">
+            Command Center
+            <span>Typhoon LLM</span>
+          </div>
+
+          <div class="convo" id="convo">
+            <div class="msg ai">
+              <div class="msg-bubble">Hello, Commander. 🎯 Ready to receive your orders.<br>Which agent would you like to direct — A, B, or C?</div>
+              <div class="msg-time">09:30:00</div>
+            </div>
+          </div>
+
+          <div class="command-input-area">
+            <textarea class="command-input" id="cmd-input" placeholder='Type a command in plain English — e.g. "Shift Agent B weight toward AI stocks in Nasdaq by 10%"' rows="3"></textarea>
+            <div class="command-footer">
+              <div class="agent-selector">
+                <div class="agent-chip selected" onclick="toggleChip(this)">Agent A</div>
+                <div class="agent-chip selected" onclick="toggleChip(this)">Agent B</div>
+                <div class="agent-chip" onclick="toggleChip(this)">Agent C</div>
+                <div class="agent-chip" onclick="toggleChip(this)">All</div>
+              </div>
+              <button class="send-btn" onclick="sendCommand()">EXECUTE ▶</button>
+            </div>
+          </div>
+
+          <div class="quick-commands">
+            <div class="qc-label">Quick Commands</div>
+            <div class="qc-list">
+              <div class="qc-item" onclick="fillCmd(this)"><span class="qc-icon">⚖️</span>Shift Agent B weight toward AI stocks in Nasdaq by 10%</div>
+              <div class="qc-item" onclick="fillCmd(this)"><span class="qc-icon">🛡️</span>Pause Agent A buying — hold until GDP data is released</div>
+              <div class="qc-item" onclick="fillCmd(this)"><span class="qc-icon">💰</span>Take 20% profit from Agent B and park it as cash</div>
+              <div class="qc-item" onclick="fillCmd(this)"><span class="qc-icon">🧬</span>Run backtesting: Dividend + Momentum strategy for Thai market</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-panel">
+          <div class="panel-title">Latest Backtesting Results</div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:8px;">Strategy: Dividend + Momentum SET</div>
+          <div class="backtest-results">
+            <div class="bt-row">
+              <span class="bt-label">Sharpe Ratio</span>
+              <span class="bt-val pos">2.14</span>
+            </div>
+            <div class="bt-row">
+              <span class="bt-label">Max Drawdown</span>
+              <span class="bt-val neg">-8.3%</span>
+            </div>
+            <div class="bt-row">
+              <span class="bt-label">Win Rate</span>
+              <span class="bt-val pos">71.2%</span>
+            </div>
+            <div class="bt-row">
+              <span class="bt-label">Annual Return</span>
+              <span class="bt-val pos">+24.7%</span>
+            </div>
+            <div class="bt-row">
+              <span class="bt-label">Tested on</span>
+              <span class="bt-val" style="color:var(--text-muted)">10-year historical data</span>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:16px;">
+            <div class="panel-title">Agent Settings</div>
+            <div class="toggle-row">
+              <span class="toggle-label">Weekly auto-rebalance</span>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <span class="toggle-label">Auto stop-loss at -15%</span>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <span class="toggle-label">Notify LINE on every trade</span>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <span class="toggle-label">HITL confirm orders &gt;฿50,000</span>
+              <div class="toggle" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAYROLL TAB -->
+    <div class="tab-panel" id="tab-payroll">
+      <div class="command-layout">
+        <div class="command-center">
+          <div class="command-title">
+            B2B2C Payroll Auto-Wealth
+            <span>SCB PAYROLL</span>
+          </div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:8px;">
+            <div class="card" style="animation:none">
+              <div class="card-label">Partner Companies</div>
+              <div class="card-value">247</div>
+              <div class="card-change" style="color:var(--accent)">+12 this month</div>
+            </div>
+            <div class="card" style="animation:none">
+              <div class="card-label">Enrolled Employees</div>
+              <div class="card-value">84,312</div>
+              <div class="card-change pos">▲ +3,210 new investors</div>
+            </div>
+            <div class="card" style="animation:none">
+              <div class="card-label">Auto-Invested / Month</div>
+              <div class="card-value">42.1M</div>
+              <div class="card-change pos">฿42.1M per month</div>
+            </div>
+          </div>
+
+          <div class="sidebar-label">Top Partner Companies</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+
+            <div class="payroll-card">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div class="payroll-company">🏢 PTT Global Chemical</div>
+                  <div class="payroll-count">12,450 employees • avg. ฿850/person/month</div>
+                </div>
+                <div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--accent)">฿10.58M</div>
+              </div>
+              <div class="payroll-bar">
+                <div class="payroll-bar-label">
+                  <span>Cumulative invested</span>
+                  <span>฿127M</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:78%"></div></div>
+              </div>
+            </div>
+
+            <div class="payroll-card">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div class="payroll-company">🏦 SCB (Siam Commercial Bank)</div>
+                  <div class="payroll-count">27,800 employees • avg. ฿1,200/person/month</div>
+                </div>
+                <div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--accent)">฿33.36M</div>
+              </div>
+              <div class="payroll-bar">
+                <div class="payroll-bar-label">
+                  <span>Opt-in Rate</span>
+                  <span>68%</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:68%"></div></div>
+              </div>
+            </div>
+
+            <div class="payroll-card">
+              <div style="display:flex;justify-content:space-between;align-items:center">
+                <div>
+                  <div class="payroll-company">⚡ EGAT</div>
+                  <div class="payroll-count">8,200 employees • avg. ฿640/person/month</div>
+                </div>
+                <div style="font-family:'Space Mono',monospace;font-size:12px;color:var(--accent)">฿5.25M</div>
+              </div>
+              <div class="payroll-bar">
+                <div class="payroll-bar-label">
+                  <span>Opt-in Rate</span>
+                  <span>54%</span>
+                </div>
+                <div class="bar-track"><div class="bar-fill" style="width:54%"></div></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="right-panel">
+          <div class="panel-title">XAI E-Slip Sample</div>
+          <div class="xai-slip">
+            <div class="xai-slip-month">February 2025</div>
+            <div class="xai-slip-row">
+              <span class="xai-label">Employee</span>
+              <span class="xai-val">James Somchai</span>
+            </div>
+            <div class="xai-slip-row">
+              <span class="xai-label">Gross Salary</span>
+              <span class="xai-val">฿45,000</span>
+            </div>
+            <div class="xai-slip-row">
+              <span class="xai-label">InnovestX deduction (3%)</span>
+              <span class="xai-val accent">฿1,350</span>
+            </div>
+            <div class="xai-slip-row">
+              <span class="xai-label">Net transferred to account</span>
+              <span class="xai-val">฿43,650</span>
+            </div>
+            <div class="xai-slip-row">
+              <span class="xai-label">Asset purchased</span>
+              <span class="xai-val accent">Global ETF (VWRA)</span>
+            </div>
+            <div class="xai-slip-row">
+              <span class="xai-label">Total accumulated</span>
+              <span class="xai-val pos">฿18,750</span>
+            </div>
+            <div class="xai-insight">
+              🤖 <strong>XAI explains:</strong> This month, your ฿1,350 was converted into <strong>500 global companies</strong> across 23 countries. Had you invested this way for the past 3 years, you'd have <strong>฿67,200</strong> instead of ฿48,600.
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:16px;">
+            <div class="panel-title">HITL Guardrails</div>
+            <div class="toggle-row">
+              <span class="toggle-label">Restrict to low-risk ETFs only</span>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <span class="toggle-label">Investment Committee approves all assets</span>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+            <div class="toggle-row">
+              <span class="toggle-label">Employees can opt out anytime</span>
+              <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- LEADS TAB -->
+    <div class="tab-panel" id="tab-leads">
+      <div class="command-layout">
+        <div class="command-center">
+          <div class="command-title">
+            SCB Lead Intelligence
+            <span>SCB DATA</span>
+          </div>
+          <div style="font-size:13px;color:var(--text-muted);margin-bottom:16px;">AI analyzes spending behavior of SCB customers with investment potential who haven't started yet</div>
+
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-bottom:16px;">
+            <div class="card" style="animation:none">
+              <div class="card-label">Identified Leads</div>
+              <div class="card-value">1.24M</div>
+              <div class="card-change" style="color:var(--text-muted)">SCB customers</div>
+            </div>
+            <div class="card" style="animation:none">
+              <div class="card-label">High-Intent Score ≥80</div>
+              <div class="card-value">87,400</div>
+              <div class="card-change pos">Ready for outreach</div>
+            </div>
+            <div class="card" style="animation:none">
+              <div class="card-label">Conversion Rate</div>
+              <div class="card-value">11.2%</div>
+              <div class="card-change pos">▲ vs 2.1% industry avg</div>
+            </div>
+          </div>
+
+          <div class="sidebar-label">Top Leads — High Intent Score</div>
+          <div class="leads-list">
+
+            <div class="lead-card">
+              <div class="lead-avatar">👨‍💼</div>
+              <div class="lead-info">
+                <div class="lead-name">Customer #SCB-4821xxx</div>
+                <div class="lead-detail">฿380,000 sitting idle in savings for 18 months<br>Est. income ฿85,000/mo • Age 34</div>
+              </div>
+              <div class="lead-score">94</div>
+            </div>
+
+            <div class="lead-card">
+              <div class="lead-avatar">👩‍⚕️</div>
+              <div class="lead-info">
+                <div class="lead-name">Customer #SCB-7293xxx</div>
+                <div class="lead-detail">Regular international wire transfers<br>Est. income ฿120,000/mo • Age 41</div>
+              </div>
+              <div class="lead-score">91</div>
+            </div>
+
+            <div class="lead-card">
+              <div class="lead-avatar">👨‍💻</div>
+              <div class="lead-info">
+                <div class="lead-name">Customer #SCB-1038xxx</div>
+                <div class="lead-detail">High Tech & Gaming spend ฿40,000/mo<br>Est. income ฿95,000/mo • Age 28</div>
+              </div>
+              <div class="lead-score">88</div>
+            </div>
+
+            <div class="lead-card">
+              <div class="lead-avatar">👩‍💼</div>
+              <div class="lead-info">
+                <div class="lead-name">Customer #SCB-5512xxx</div>
+                <div class="lead-detail">Recently received ฿2.1M inheritance deposit<br>Est. income ฿65,000/mo • Age 55</div>
+              </div>
+              <div class="lead-score">96</div>
+            </div>
+
+          </div>
+        </div>
+
+        <div class="right-panel">
+          <div class="panel-title">AI-Generated Message</div>
+          <div style="font-size:11px;color:var(--text-muted);margin-bottom:12px;">For Customer #SCB-4821xxx</div>
+
+          <div style="background:var(--surface2);border:1px solid var(--border);border-radius:10px;padding:16px;">
+            <div style="font-family:'Space Mono',monospace;font-size:9px;color:var(--accent);margin-bottom:10px;letter-spacing:0.1em;">SCB APP NOTIFICATION</div>
+            <div style="font-size:13px;line-height:1.8;color:var(--text-muted);">
+              Hi <strong style="color:var(--text)">James</strong> 👋<br><br>
+              Your <strong style="color:var(--accent)">฿380,000</strong> has been sitting in SCB for 18 months.<br><br>
+              Had you started investing 18 months ago, you'd have <strong style="color:var(--green)">฿441,800</strong> today (+16.3%).<br><br>
+              <span style="color:var(--accent2)">Get started in 3 clicks →</span>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--border);padding-top:16px;margin-top:8px;">
+            <div class="panel-title">Channel Performance</div>
+            <div class="backtest-results">
+              <div class="bt-row">
+                <span class="bt-label">SCB App Push</span>
+                <span class="bt-val pos">18.4% CTR</span>
+              </div>
+              <div class="bt-row">
+                <span class="bt-label">SCB App In-Feed</span>
+                <span class="bt-val pos">12.1% CTR</span>
+              </div>
+              <div class="bt-row">
+                <span class="bt-label">LINE OA</span>
+                <span class="bt-val pos">9.7% CTR</span>
+              </div>
+              <div class="bt-row">
+                <span class="bt-label">Competitor avg.</span>
+                <span class="bt-val neg">2.1% CTR</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+  function switchTab(tabId, el) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + tabId).classList.add('active');
+    if (el) el.classList.add('active');
+  }
+
+  function selectAgent(el, id) {
+    document.querySelectorAll('.agent-card').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+  }
+
+  function toggleChip(el) { el.classList.toggle('selected'); }
+
+  function fillCmd(el) {
+    document.getElementById('cmd-input').value = el.textContent.trim().slice(2);
+  }
+
+  const aiResponses = {
+    'B': [
+      'Order received. ⚡ Rebalancing Agent B...\n\n📊 Adjustments:\n• Increase NVDA +3.2%, MSFT +2.8%, GOOGL +4%\n• Reduce AAPL -5%, META -5%\n• AI stocks total: 42% → 52% of Portfolio B\n\nEstimated execution within 2–3 minutes. ✅',
+      'Rebalancing Agent B now. 🔄\n\nBacktest over 3 years: this strategy returned +31.4% vs Benchmark +18.2%.\n\nRequire confirmation before executing?'
+    ],
+    'A': [
+      'Order received. 🛡️ Agent A buying halted.\n\nNow in Watch-only mode until you resume.\n\nExisting Agent A positions remain intact — no sells triggered.',
+    ],
+    'default': [
+      'Command received. 🤖 Processing...\n\nTyphoon LLM has parsed your intent and mapped it to a trading directive.\n\nExecuting your request now. ✅',
+    ]
+  };
+
+  function sendCommand() {
+    const input = document.getElementById('cmd-input');
+    const convo = document.getElementById('convo');
+    const text = input.value.trim();
+    if (!text) return;
+
+    const userMsg = document.createElement('div');
+    userMsg.className = 'msg user';
+    userMsg.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${getTime()}</div>`;
+    convo.appendChild(userMsg);
+    input.value = '';
+    convo.scrollTop = convo.scrollHeight;
+
+    const typing = document.createElement('div');
+    typing.className = 'msg ai';
+    typing.innerHTML = `<div class="msg-bubble"><div class="typing-dots"><span></span><span></span><span></span></div></div>`;
+    convo.appendChild(typing);
+    convo.scrollTop = convo.scrollHeight;
+
+    setTimeout(() => {
+      convo.removeChild(typing);
+      let response = aiResponses.default[0];
+      if (text.toLowerCase().includes('b') || text.toLowerCase().includes('nasdaq') || text.toLowerCase().includes('ai')) response = aiResponses.B[0];
+      else if (text.toLowerCase().includes('a') || text.toLowerCase().includes('pause') || text.toLowerCase().includes('halt')) response = aiResponses.A[0];
+
+      const aiMsg = document.createElement('div');
+      aiMsg.className = 'msg ai';
+      aiMsg.innerHTML = `<div class="msg-bubble">${response.replace(/\n/g, '<br>')}</div><div class="msg-time">${getTime()}</div>`;
+      convo.appendChild(aiMsg);
+      convo.scrollTop = convo.scrollHeight;
+    }, 1500);
+  }
+
+  document.getElementById('cmd-input').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) sendCommand();
+  });
+
+  function getTime() {
+    return new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  }
+
+  setInterval(() => {
+    document.getElementById('mktTime').textContent = getTime();
+  }, 1000);
+
+  const newEvents = [
+    { time: 'LIVE', text: '<strong>Agent B</strong> monitoring TSLA — price approaching resistance', tag: 'tag-info', label: 'WATCH' },
+    { time: 'LIVE', text: '<strong>Agent A</strong> flagged ADVANC dividend stock — Yield 5.8%', tag: 'tag-buy', label: 'SIGNAL' },
+  ];
+
+  let eIdx = 0;
+  setInterval(() => {
+    const feed = document.getElementById('activity-feed');
+    if (!feed) return;
+    const e = newEvents[eIdx % newEvents.length];
+    const item = document.createElement('div');
+    item.className = 'feed-item';
+    item.style.animation = 'slideIn 0.3s ease';
+    item.innerHTML = `<div class="feed-time">${e.time}</div><div class="feed-text">${e.text}</div><div class="feed-tag ${e.tag}">${e.label}</div>`;
+    feed.insertBefore(item, feed.firstChild);
+    if (feed.children.length > 8) feed.removeChild(feed.lastChild);
+    eIdx++;
+  }, 8000);
+</script>
+</body>
+</html>
